@@ -1,4 +1,7 @@
 import { BlogCategoryLive } from "@/components/blog-category-live";
+import { shellMeta } from "@/lib/seo";
+
+export const metadata = shellMeta;
 
 export function generateStaticParams() {
   return [{ slug: "_" }];

@@ -1,80 +1,110 @@
+import { ClockIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, SendIcon } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
-import { optionalContact, site } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import { optionalContact, site } from "@/lib/site";
 
 export const metadata = pageMeta({
   title: "تماس با موتوتک",
-  description: `سفارش و استعلام موجودی موتوتک از طریق ${site.phoneDisplay}`,
+  description: `سفارش، استعلام موجودی و مشاوره خرید موتوتک از طریق ${site.phoneDisplay} و اینستاگرام`,
   path: "/contact",
   image: "/images/dashcam-road.jpg",
 });
 
 export default function ContactPage() {
   const channels = [
-    optionalContact.whatsapp ? ["واتساپ", optionalContact.whatsapp] : null,
-    optionalContact.instagram ? ["اینستاگرام", optionalContact.instagram] : null,
-    optionalContact.telegram ? ["تلگرام", optionalContact.telegram] : null,
-    optionalContact.email ? ["ایمیل", `mailto:${optionalContact.email}`] : null,
-  ].filter((item): item is [string, string] => item != null);
+    {
+      icon: InstagramIcon,
+      label: "دایرکت اینستاگرام",
+      value: `@${site.instagramHandle}`,
+      href: optionalContact.instagram,
+      ltr: true,
+    },
+    optionalContact.telegram
+      ? { icon: SendIcon, label: "تلگرام", value: "پیام در تلگرام", href: optionalContact.telegram, ltr: false }
+      : null,
+    optionalContact.whatsapp
+      ? { icon: PhoneIcon, label: "واتساپ", value: "پیام در واتساپ", href: optionalContact.whatsapp, ltr: false }
+      : null,
+    optionalContact.email
+      ? { icon: MailIcon, label: "ایمیل", value: optionalContact.email, href: `mailto:${optionalContact.email}`, ltr: true }
+      : null,
+  ].filter((item) => item != null);
 
   return (
     <>
       <PageHeader
-        eyebrow="تماس"
-        title="برای سفارش و موجودی زنگ بزنید"
-        description="قیمت، موجودی و جزئیات ارسال از همین شماره پاسخ داده می‌شود."
+        eyebrow="Contact · تماس"
+        title="سفارش، موجودی، مشاوره"
+        description="قیمت، موجودی و جزئیات ارسال را از همین‌جا بپرسید؛ سریع جواب می‌دهیم."
         image="/images/dashcam-road.jpg"
         imageAlt="جاده از دید دوربین ثبت وقایع"
+        compact
       />
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-2">
-      <div>
-        <a href={`tel:${site.phoneTel}`} className="inline-flex bg-ink px-6 py-4 text-2xl text-white">
-          {site.phoneDisplay}
-        </a>
-        <dl className="mt-8 space-y-4 text-sm">
-          {optionalContact.address ? (
-            <div>
-              <dt className="text-graphite">آدرس</dt>
-              <dd className="mt-1">{optionalContact.address}</dd>
-            </div>
-          ) : null}
-          {optionalContact.hours ? (
-            <div>
-              <dt className="text-graphite">ساعت پاسخگویی</dt>
-              <dd className="mt-1">{optionalContact.hours}</dd>
-            </div>
-          ) : null}
-        </dl>
-        {channels.length > 0 ? (
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {channels.map(([label, href]) => (
-              <li key={label}>
-                <a href={href} className="inline-flex border border-line bg-panel px-3 py-2 text-sm hover:border-ink">
-                  {label}
+
+      <div className="mx-auto grid max-w-7xl gap-6 px-5 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr]">
+        <div className="space-y-4">
+          <a
+            href={`tel:${site.phoneTel}`}
+            data-reveal
+            className="group relative isolate block overflow-hidden rounded-[2rem] bg-gradient-to-br from-ember via-fire to-blaze p-8 text-black sm:p-10"
+          >
+            <div className="absolute inset-0 -z-10 opacity-20 [background-image:repeating-linear-gradient(-45deg,transparent_0_14px,rgba(0,0,0,0.35)_14px_16px)]" />
+            <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-black text-fire transition duration-500 group-hover:rotate-12 group-hover:scale-110">
+              <PhoneIcon size={24} />
+            </span>
+            <p className="mt-8 text-sm font-medium text-black/70">تماس مستقیم برای سفارش و مشاوره</p>
+            <p className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">{site.phoneDisplay}</p>
+          </a>
+
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {channels.map(({ icon: Icon, label, value, href, ltr }, index) => (
+              <li key={label} data-reveal style={{ "--d": `${(index + 1) * 90}ms` } as React.CSSProperties}>
+                <a href={href} target="_blank" rel="noreferrer" data-tilt="6" className="spot surface group flex h-full flex-col rounded-[1.75rem] p-6">
+                  <Icon size={24} className="text-fire" />
+                  <span className="mt-6 text-xs text-white/50">{label}</span>
+                  <span className="mt-1 text-lg font-bold transition group-hover:text-fire" dir={ltr ? "ltr" : undefined}>
+                    {value}
+                  </span>
                 </a>
               </li>
             ))}
+            {optionalContact.address ? (
+              <li data-reveal className="surface flex flex-col rounded-[1.75rem] p-6">
+                <PinIcon size={24} className="text-fire" />
+                <span className="mt-6 text-xs text-white/50">آدرس</span>
+                <span className="mt-1 text-sm leading-7">{optionalContact.address}</span>
+              </li>
+            ) : null}
+            {optionalContact.hours ? (
+              <li data-reveal className="surface flex flex-col rounded-[1.75rem] p-6">
+                <ClockIcon size={24} className="text-fire" />
+                <span className="mt-6 text-xs text-white/50">ساعت پاسخگویی</span>
+                <span className="mt-1 text-sm leading-7">{optionalContact.hours}</span>
+              </li>
+            ) : null}
           </ul>
-        ) : null}
+        </div>
+
+        <form action={`sms:${site.phoneTel}`} data-reveal="scale" className="surface spot rounded-[2rem] p-7 sm:p-10">
+          <p className="hud text-[10px] text-fire">Quick message</p>
+          <h2 className="mt-3 text-2xl font-black">پیام کوتاه</h2>
+          <p className="mt-2 text-sm leading-7 text-mute">با ارسال، پیام‌رسان گوشی باز می‌شود تا متن را برای موتوتک بفرستید.</p>
+          <label className="mt-8 block text-sm text-white/70" htmlFor="body">
+            متن پیام
+          </label>
+          <textarea
+            id="body"
+            name="body"
+            rows={7}
+            defaultValue="سلام، درباره محصولات موتوتک سؤال دارم."
+            className="mt-3 w-full resize-none rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 text-sm leading-7 outline-none transition focus:border-fire/60 focus:bg-white/[0.05]"
+          />
+          <button type="submit" className="btn btn-fire mt-5 w-full">
+            <SendIcon size={18} />
+            آماده‌سازی پیام
+          </button>
+        </form>
       </div>
-      <form action={`sms:${site.phoneTel}`} className="border border-line bg-panel p-6">
-        <h2 className="text-xl font-semibold">پیام کوتاه</h2>
-        <p className="mt-2 text-sm leading-7 text-graphite">با ارسال، پیام‌رسان گوشی باز می‌شود تا متن را برای موتوتک بفرستید.</p>
-        <label className="mt-6 block text-sm" htmlFor="body">
-          متن پیام
-        </label>
-        <textarea
-          id="body"
-          name="body"
-          rows={6}
-          defaultValue="سلام، درباره محصولات موتوتک سؤال دارم."
-          className="mt-2 w-full border border-line bg-paper px-3 py-3 text-sm outline-none"
-        />
-        <button type="submit" className="mt-4 bg-ink px-5 py-3 text-sm text-white">
-          آماده‌سازی پیام
-        </button>
-      </form>
-    </div>
     </>
   );
 }

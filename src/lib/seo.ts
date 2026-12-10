@@ -66,3 +66,17 @@ export const categoryImages: Record<string, string> = {
 export function categoryImage(slug: string) {
   return categoryImages[slug] ?? "/images/night-ride.jpg";
 }
+
+/**
+ * Metadata for the `_` shells that serve every post, product and category address.
+ * On cPanel, public/seo.php writes the real title, description, canonical, Open Graph
+ * and JSON-LD into this HTML. The shell must not render its own description, canonical
+ * or share tags: React would add them back during hydration next to the real ones.
+ */
+export const shellMeta: Metadata = {
+  title: { absolute: site.nameFa },
+  description: null,
+  alternates: null,
+  openGraph: null,
+  twitter: null,
+};

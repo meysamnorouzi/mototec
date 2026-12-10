@@ -2,14 +2,17 @@
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="mx-auto max-w-xl px-5 py-24 text-center">
-      <h1 className="text-3xl font-semibold">ارتباط با وردپرس برقرار نشد</h1>
-      <p className="mt-3 text-sm leading-7 text-graphite">
-        دریافت محصولات یا بلاگ ممکن نشد. نشانی وردپرس و کلید موتوتک را بررسی کنید.
+    <section className="flex min-h-[80svh] flex-col items-center justify-center px-5 pt-24 text-center">
+      <span className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-fire/40 bg-fire/10 font-tech text-2xl text-fire">
+        !
+      </span>
+      <h1 className="text-3xl font-black">ارتباط با فروشگاه برقرار نشد</h1>
+      <p className="mt-3 max-w-md text-sm leading-7 text-mute">
+        دریافت محصولات یا بلاگ ممکن نشد. چند لحظه بعد دوباره امتحان کنید.
       </p>
-      <button type="button" onClick={reset} className="mt-6 bg-ink px-5 py-3 text-sm text-white">
+      <button type="button" onClick={reset} className="btn btn-fire mt-8">
         تلاش دوباره
       </button>
-    </div>
+    </section>
   );
 }

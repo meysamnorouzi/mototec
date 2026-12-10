@@ -75,6 +75,15 @@ export function orderedStorefrontCategories(tree: Category[]): Category[] {
   return [...ordered, ...tree.filter((category) => !seen.has(category.slug))];
 }
 
+/** WordPress's default bucket for posts with no topic; not worth showing as a topic. */
+const defaultTopic = /^(uncategorized|دسته[\s\u200c]?بندی[\s\u200c]نشده|بدون[\s\u200c]دسته[\s\u200c]?بندی)$/i;
+
+export function visibleTopics(categories: Category[]): Category[] {
+  return categories
+    .filter((category) => !defaultTopic.test(category.slug) && !defaultTopic.test(category.name.trim()))
+    .map((category) => ({ ...category, children: visibleTopics(category.children) }));
+}
+
 export function productBrands(products: Product[]): string[] {
   const seen = new Set<string>();
   const brands: string[] = [];

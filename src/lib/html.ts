@@ -1,5 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
+import { site } from "./site";
+
 const options: sanitizeHtml.IOptions = {
   allowedTags: [
     "p",
@@ -35,12 +37,26 @@ const options: sanitizeHtml.IOptions = {
   },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   transformTags: {
-    a: sanitizeHtml.simpleTransform("a", {
-      rel: "noopener noreferrer",
-      target: "_blank",
-    }),
+    // Links to other sites open in a new tab; links inside Mototec stay in the same tab.
+    a: (tagName, attribs) => {
+      const rest = { ...attribs };
+      delete rest.target;
+      delete rest.rel;
+      if (!isExternal(rest.href ?? "")) return { tagName, attribs: rest };
+      return { tagName, attribs: { ...rest, target: "_blank", rel: "noopener noreferrer" } };
+    },
   },
 };
+
+function isExternal(href: string) {
+  if (!/^https?:\/\//i.test(href)) return false;
+  try {
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    return host !== new URL(site.url).hostname.replace(/^www\./, "");
+  } catch {
+    return true;
+  }
+}
 
 export function sanitizeRichText(html: string) {
   return sanitizeHtml(html, options);

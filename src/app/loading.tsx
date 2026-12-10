@@ -1,12 +1,11 @@
+import { CardSkeletons } from "@/components/live-notice";
+
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16">
-      <div className="h-8 w-40 animate-pulse bg-line" />
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="aspect-[4/5] animate-pulse border border-line bg-panel" />
-        ))}
-      </div>
+    <div className="mx-auto max-w-7xl px-5 pb-16 pt-36">
+      <div className="skeleton h-10 w-64 rounded-full" />
+      <div className="skeleton mt-4 h-4 w-96 max-w-full rounded-full" />
+      <CardSkeletons count={4} className="mt-12 grid-cols-2" />
     </div>
   );
 }

@@ -173,7 +173,7 @@ function mototec_terms($taxonomy) {
 
     $items = [];
     foreach ($terms as $term) {
-        if ($term->slug === 'uncategorized') {
+        if ($term->slug === 'uncategorized' || ($taxonomy === 'category' && (int) $term->term_id === (int) get_option('default_category') && (int) $term->count === 0)) {
             continue;
         }
         $items[] = [

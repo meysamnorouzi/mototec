@@ -52,7 +52,7 @@ type ApiPost = {
 /** WordPress that serves the Mototec catalog and journal. */
 const API_ORIGIN = "https://admin.mototec.ir";
 
-function apiOrigin() {
+export function apiOrigin() {
   const configured = process.env.NEXT_PUBLIC_WORDPRESS_URL?.trim() || process.env.WORDPRESS_URL?.trim();
   return (configured || API_ORIGIN).replace(/\/+$/, "");
 }
@@ -121,7 +121,7 @@ export async function fetchWpPosts() {
 function mapCategory(category: ApiTerm): Category {
   return {
     id: number(category.id),
-    slug: text(category.slug),
+    slug: slugText(category.slug),
     name: text(category.name),
     description: text(category.description),
     parent: number(category.parent),
@@ -143,7 +143,7 @@ function mapProduct(product: ApiProduct): Product {
 
   return {
     id: number(product.id),
-    slug: text(product.slug),
+    slug: slugText(product.slug),
     name: text(product.name),
     brand: text(product.brand),
     model: text(product.model),
@@ -170,7 +170,7 @@ function mapProduct(product: ApiProduct): Product {
     featured: Boolean(product.featured),
     categories: (product.categories ?? []).map((category) => ({
       id: number(category.id),
-      slug: text(category.slug),
+      slug: slugText(category.slug),
       name: text(category.name),
     })),
     modified: text(product.modified),
@@ -184,7 +184,7 @@ function mapPost(post: ApiPost): Post {
 
   return {
     id: number(post.id),
-    slug: text(post.slug),
+    slug: slugText(post.slug),
     title: text(post.title),
     excerpt: text(post.excerpt),
     content: post.content || "",
@@ -193,11 +193,26 @@ function mapPost(post: ApiPost): Post {
     image,
     categories: (post.categories ?? []).map((category) => ({
       id: number(category.id),
-      slug: text(category.slug),
+      slug: slugText(category.slug),
       name: text(category.name),
     })),
-    author: text(post.author),
+    author: authorName(text(post.author)),
   };
+}
+
+/** WordPress keeps non-Latin slugs percent-encoded; the site compares them with the decoded address. */
+function slugText(value?: string) {
+  const slug = text(value);
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
+/** WordPress shows the login name ("admin") when no display name is set; that is not a byline. */
+function authorName(name: string) {
+  return /^(admin|administrator|wordpress|wp-?admin)$/i.test(name.trim()) ? "" : name;
 }
 
 function stockStatus(value?: string): StockStatus {

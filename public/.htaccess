@@ -1,19 +1,32 @@
 RewriteEngine On
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
 
-# Unknown catalog and journal URLs use the section shell.
-# The page reads the real address in the browser and loads that item from the API.
+# The PHP router's cache folder (used only when the server's temp folder is not writable).
+RewriteRule ^\.seo-cache(/|$) - [F,L]
+
+# The "_" pages are build-time shells, not real pages.
+RewriteRule ^(?:blog/category|blog|product|shop)/_/?$ - [R=404,L]
+
+# seo.php writes the real title, description, canonical address, share tags, JSON-LD and
+# readable content into the static shell, so search engines see each post and product.
+# It also serves the sitemap with every post, product and category.
+RewriteRule ^sitemap\.xml$ /seo.php [L]
+RewriteRule ^blog/?$ /seo.php [L]
+RewriteRule ^shop/?$ /seo.php [L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^product/([^/]+)/?$ /product/index.html [L]
+RewriteRule ^product/[^/]+/?$ /seo.php [L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^shop/([^/]+)/?$ /shop/index.html [L]
+RewriteRule ^shop/[^/]+/?$ /seo.php [L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^blog/category/([^/]+)/?$ /blog/category/index.html [L]
+RewriteRule ^blog/category/[^/]+/?$ /seo.php [L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^blog/([^/]+)/?$ /blog/index.html [L]
+RewriteRule ^blog/[^/]+/?$ /seo.php [L]

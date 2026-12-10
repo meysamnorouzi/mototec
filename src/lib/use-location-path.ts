@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-/** Browser path after mount, so a rewritten static page can still see the real URL. */
+const subscribe = () => () => {};
+
+/** Browser path after hydration, so a rewritten static page can still see the real URL. */
 export function useLocationPath() {
-  const [path, setPath] = useState<string | null>(null);
-
-  useEffect(() => {
-    setPath(window.location.pathname);
-  }, []);
-
-  return path;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.location.pathname,
+    () => null,
+  );
 }

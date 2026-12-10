@@ -6,6 +6,7 @@ import { LiveNotice } from "@/components/live-notice";
 import { PageHeader } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-card";
 import { ShopBrowser, ShopCatalog } from "@/components/shop-browser";
+import { formatNumber } from "@/lib/format";
 import { loadCategoryTree, loadProducts } from "@/lib/live";
 import { sectionSlug } from "@/lib/path";
 import { categoryTrail, findCategory, productsInCategory } from "@/lib/products";
@@ -36,10 +37,11 @@ export function ShopLive() {
   return (
     <>
       <PageHeader
-        eyebrow="فروشگاه"
-        title="محصولات موتوتک"
-        description="محصول تازه، همین‌جا و بدون بیلد دوباره دیده می‌شود."
+        eyebrow="Shop · فروشگاه"
+        title="گجت‌های موتوتک"
+        description="بلوتوث و اینترکام کلاه، دستکش گرمایشی، دوربین و هر چیزی که موتورسواری را یک قدم جلوتر می‌برد."
         image="/images/night-ride.jpg"
+        compact
       />
       <Suspense fallback={<ShopCatalog categories={categories} products={cards} />}>
         <ShopBrowser categories={categories} products={cards} />
@@ -65,6 +67,7 @@ function CategoryView({
         title="این دسته پیدا نشد"
         description="اگر تازه ساخته شده، صفحه را یک‌بار تازه کنید."
         image="/images/night-ride.jpg"
+        compact
       />
     );
   }
@@ -75,11 +78,12 @@ function CategoryView({
   return (
     <>
       <PageHeader
-        eyebrow="فروشگاه"
+        eyebrow={`${formatNumber(items.length)} محصول`}
         title={category.name}
         description={category.description}
         image={categoryImage(slug)}
         imageAlt={category.name}
+        compact
         crumbs={[
           { href: "/", label: "خانه" },
           { href: "/shop/", label: "فروشگاه" },
@@ -88,22 +92,21 @@ function CategoryView({
             label: item.name,
           })),
         ]}
-      />
-      <div className="mx-auto max-w-6xl px-5 py-12">
+      >
         {category.children.length > 0 ? (
-          <ul className="mt-6 flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-2">
             {category.children.map((child) => (
               <li key={child.id}>
-                <a href={`/shop/${child.slug}/`} className="inline-flex border border-line bg-panel px-3 py-2 text-sm hover:border-ink">
+                <a href={`/shop/${child.slug}/`} className="chip glass">
                   {child.name}
                 </a>
               </li>
             ))}
           </ul>
         ) : null}
-        <div className="mt-10">
-          <ProductGrid products={items} />
-        </div>
+      </PageHeader>
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:py-16">
+        <ProductGrid products={items} columns={4} />
       </div>
     </>
   );

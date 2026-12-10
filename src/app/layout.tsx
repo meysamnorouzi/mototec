@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
-import { Vazirmatn } from "next/font/google";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import { Chakra_Petch, Vazirmatn } from "next/font/google";
 
+import { MobileDock } from "@/components/mobile-dock";
+import { MotionRuntime } from "@/components/motion-runtime";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { site } from "@/lib/site";
+import { optionalContact, site } from "@/lib/site";
 
 import "./globals.css";
 
@@ -13,6 +14,19 @@ const vazirmatn = Vazirmatn({
   variable: "--font-vazir",
   display: "swap",
 });
+
+const chakra = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-chakra",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  themeColor: "#060607",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,12 +43,12 @@ export const metadata: Metadata = {
   keywords: [
     "موتوتک",
     "MotoTec",
+    "گجت موتورسواری",
+    "بلوتوث کلاه کاسکت",
+    "اینترکام موتور",
+    "دستکش گرمایشی موتور",
     "دوربین ثبت وقایع",
-    "دش‌کم",
-    "اینترکام کلاه کاسکت",
-    "بلوتوث موتور",
-    "لوازم موتورسیکلت",
-    "بلاگ موتوتک",
+    "لوازم جانبی موتورسیکلت",
   ],
   robots: {
     index: true,
@@ -43,7 +57,7 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: "/" },
   openGraph: {
-    title: site.slogan,
+    title: site.headline,
     description: site.description,
     url: "/",
     siteName: site.nameFa,
@@ -53,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: site.slogan,
+    title: site.headline,
     description: site.description,
     images: ["/images/night-ride.jpg"],
   },
@@ -69,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         name: site.nameFa,
         alternateName: site.nameEn,
         url: site.url,
-        image: `${site.url}/logo.jpg`,
+        image: `${site.url}/brand/logo.jpg`,
         logo: `${site.url}/icon.png`,
         description: site.description,
         slogan: site.slogan,
@@ -77,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         currenciesAccepted: "IRR",
         areaServed: "IR",
         inLanguage: "fa",
+        sameAs: [optionalContact.instagram],
       },
       {
         "@type": "WebSite",
@@ -93,47 +108,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} h-full antialiased`}>
+    <html
+      lang="fa"
+      dir="rtl"
+      className={`${vazirmatn.variable} ${chakra.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Lets CSS hide scroll-reveal content only when JavaScript will reveal it. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-fire focus:px-4 focus:py-2 focus:text-black"
         >
           رفتن به محتوا
         </a>
         <SiteHeader />
-        <main id="content" className="flex-1 pb-24 md:pb-0">
+        <main id="content" className="flex-1">
           {children}
         </main>
         <SiteFooter />
-        <nav
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/90 pb-[env(safe-area-inset-bottom)] text-white backdrop-blur-md md:hidden"
-          aria-label="میانبر"
-        >
-          <ul className="grid grid-cols-4 text-center text-xs">
-            <li>
-              <Link href="/" className="block px-2 py-3 active:bg-white/10">
-                خانه
-              </Link>
-            </li>
-            <li>
-              <Link href="/shop" className="block px-2 py-3 active:bg-white/10">
-                فروشگاه
-              </Link>
-            </li>
-            <li>
-              <Link href="/blog" className="block px-2 py-3 active:bg-white/10">
-                بلاگ
-              </Link>
-            </li>
-            <li>
-              <a href={`tel:${site.phoneTel}`} className="block px-2 py-3 active:bg-white/10">
-                تماس
-              </a>
-            </li>
-          </ul>
-        </nav>
+        <MobileDock />
+        <MotionRuntime />
+        <div className="grain" aria-hidden />
       </body>
     </html>
   );
