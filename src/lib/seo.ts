@@ -94,3 +94,24 @@ export const shellMeta: Metadata = {
   openGraph: null,
   twitter: null,
 };
+
+/**
+ * Private pages that only the owner knows the address of: never indexed, followed, cached
+ * or shared. No canonical or share tags, so the address appears nowhere but in the page itself.
+ */
+export function hiddenMeta(title: string): Metadata {
+  return {
+    title: { absolute: `${title} | ${site.nameFa}` },
+    description: null,
+    robots: {
+      index: false,
+      follow: false,
+      nocache: true,
+      googleBot: { index: false, follow: false, noimageindex: true },
+    },
+    alternates: null,
+    openGraph: null,
+    twitter: null,
+    referrer: "same-origin",
+  };
+}
