@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { FaqList } from "@/components/faq-list";
 import { Hero } from "@/components/hero";
 import { FeaturedRail, HomeCategories, HomeGuides, NewestProducts } from "@/components/home-live";
@@ -5,11 +7,31 @@ import { CtaBand, HowToOrder, InstagramBlock, WhyMototec } from "@/components/ho
 import { Manifesto } from "@/components/manifesto";
 import { RacingTape } from "@/components/marquee";
 import { SectionHeading } from "@/components/section-heading";
+import { homeOpenGraph } from "@/lib/seo";
+import { site } from "@/lib/site";
 import { homeFaqs } from "@/lib/storefront";
+
+// Only the home page is canonical to "/": set here, not in the layout, so no other page inherits it.
+export const metadata: Metadata = {
+  title: { absolute: site.homeTitle },
+  alternates: { canonical: "/" },
+  openGraph: { ...homeOpenGraph, url: "/" },
+};
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: homeFaqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
 
 export default function HomePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <Hero />
       <RacingTape />
       <HomeCategories />

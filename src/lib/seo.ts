@@ -4,25 +4,39 @@ import { site } from "@/lib/site";
 
 const shareImage = {
   url: "/images/night-ride.jpg",
-  width: 1200,
-  height: 675,
+  width: 1280,
+  height: 720,
   alt: "موتوتک، تجهیزات خودرو و موتورسیکلت",
 };
+
+/** Site-wide share card. Pages that set their own openGraph replace it whole, so they spread this in. */
+export const homeOpenGraph = {
+  title: site.homeTitle,
+  description: site.description,
+  siteName: site.nameFa,
+  locale: "fa_IR",
+  type: "website",
+  images: [shareImage],
+} satisfies NonNullable<Metadata["openGraph"]>;
 
 export function pageMeta({
   title,
   description,
   path,
   image = shareImage.url,
+  noindex = false,
 }: {
   title: string;
   description: string;
   path: string;
   image?: string;
+  /** For helper pages that have no content of their own; links on them are still followed. */
+  noindex?: boolean;
 }): Metadata {
   return {
     title,
     description,
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: path },
     openGraph: {
       title,

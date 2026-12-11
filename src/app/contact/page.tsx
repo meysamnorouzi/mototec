@@ -4,8 +4,8 @@ import { pageMeta } from "@/lib/seo";
 import { optionalContact, site } from "@/lib/site";
 
 export const metadata = pageMeta({
-  title: "تماس با موتوتک",
-  description: `سفارش، استعلام موجودی و مشاوره خرید موتوتک از طریق ${site.phoneDisplay} و اینستاگرام`,
+  title: "تماس و مشاوره خرید",
+  description: `سفارش، استعلام قیمت و موجودی و مشاوره خرید تجهیزات موتورسواری با موتوتک: تماس و واتس‌اپ ${site.phoneDisplay} و اینستاگرام.`,
   path: "/contact",
   image: "/images/dashcam-road.jpg",
 });

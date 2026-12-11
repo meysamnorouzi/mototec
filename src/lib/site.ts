@@ -6,6 +6,8 @@ export const site = {
   slogan: "تکنولوژی بیشتر برای مسیر بهتر",
   headline: "موتورسواری، یک قدم جلوتر",
   tagline: "گجت موتورسواری",
+  /** The home page's title in Google: brand first, then what people search for (kept under ~60 characters). */
+  homeTitle: "موتوتک | گجت موتورسواری، اینترکام کلاه و دوربین ثبت وقایع",
   description:
     "گجت‌ها و تجهیزات هوشمند موتورسواری؛ بلوتوث و اینترکام کلاه، دستکش گرمایشی، دوربین و لوازم جانبی موتورسیکلت و خودرو. ارسال به سراسر ایران.",
   phone: "09126990161",
@@ -28,4 +30,11 @@ export const optionalContact = {
   email: process.env.NEXT_PUBLIC_EMAIL || "",
   address: process.env.NEXT_PUBLIC_ADDRESS || "",
   hours: process.env.NEXT_PUBLIC_HOURS || "",
+};
+
+/** Site ownership tags for Google Search Console, Bing Webmaster Tools and Yandex Webmaster. */
+export const verification = {
+  google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
+  bing: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "",
+  yandex: process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION || "",
 };

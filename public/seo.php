@@ -9,7 +9,7 @@
  * shell and sends it. It also serves /sitemap.xml with every post, product and category.
  *
  * .htaccess sends these addresses here:
- *   /blog/  /shop/  /blog/<slug>/  /blog/category/<slug>/  /product/<slug>/  /shop/<slug>/  /sitemap.xml
+ *   /blog/  /shop/  /blog/<slug>/  /blog/category/<slug>/  /product/<slug>/  /shop/<slug>/  /sitemap.xml  /feed.xml  /llms.txt
  *
  * Settings come from seo-config.json, which `npm run build` writes next to this file.
  */
@@ -23,6 +23,14 @@ $path = mototec_request_path();
 
 if ($path === '/sitemap.xml') {
     mototec_sitemap($config);
+    exit;
+}
+if ($path === '/feed.xml') {
+    mototec_feed($config);
+    exit;
+}
+if ($path === '/llms.txt') {
+    mototec_llms($config);
     exit;
 }
 
@@ -94,6 +102,7 @@ function mototec_post(array $config, string $slug): void
         'dateModified' => ($post['modified'] ?? '') ?: ($post['date'] ?? null),
         'author' => $author['schema'],
         'publisher' => mototec_organization($config),
+        'isPartOf' => ['@id' => mototec_url($config, '/#website')],
         'articleSection' => $primary ? mototec_text($primary['name']) : null,
     ];
     if ($image !== '') {
@@ -264,6 +273,7 @@ function mototec_product(array $config, string $slug): void
 
     mototec_send(mototec_render($config, 'product/_/index.html', [
         'title' => $name,
+        'docTitle' => mototec_buy_title($name),
         'description' => $description,
         'canonical' => $url,
         'image' => $image,
@@ -314,6 +324,7 @@ function mototec_blog_category(array $config, string $slug): void
 
     mototec_send(mototec_render($config, 'blog/category/_/index.html', [
         'title' => $name,
+        'docTitle' => 'مقاله‌های ' . $name,
         'description' => $description,
         'canonical' => $url,
         'image' => mototec_image_url($config, $items[0]['image']['src'] ?? ''),
@@ -349,7 +360,7 @@ function mototec_shop_category(array $config, string $slug): void
         return false;
     }));
     $about = mototec_text($category['description'] ?? '');
-    $description = mototec_description($about !== '' ? $about : 'خرید ' . $name . ' از فروشگاه موتوتک.');
+    $description = mototec_description($about !== '' ? $about : mototec_buy_title($name) . ' با قیمت روز، مشاوره پیش از خرید و ارسال به سراسر ایران از فروشگاه ' . $config['siteName'] . '.');
     $crumbs = [['خانه', mototec_url($config, '/')], ['فروشگاه', mototec_url($config, '/shop/')]];
     foreach (mototec_trail($categories, (string) $category['slug']) as $term) {
         $crumbs[] = [mototec_text($term['name']), mototec_url($config, '/shop/' . mototec_slug_path($term['slug']) . '/')];
@@ -361,6 +372,7 @@ function mototec_shop_category(array $config, string $slug): void
 
     mototec_send(mototec_render($config, 'shop/_/index.html', [
         'title' => $name,
+        'docTitle' => mototec_buy_title($name),
         'description' => $description,
         'canonical' => $url,
         'image' => mototec_image_url($config, $items[0]['images'][0]['src'] ?? ''),
@@ -405,40 +417,187 @@ function mototec_shop_index(array $config): void
 
 function mototec_sitemap(array $config): void
 {
+    $products = mototec_api_all($config, 'products') ?? [];
+    $posts = mototec_api_all($config, 'posts') ?? [];
+    $latest = static function (array $items): string {
+        $max = 0;
+        foreach ($items as $item) {
+            $time = strtotime((string) (($item['modified'] ?? '') ?: ($item['date'] ?? '')));
+            $max = $time !== false ? max($max, $time) : $max;
+        }
+        return $max > 0 ? gmdate('c', $max) : '';
+    };
+
     $urls = [];
-    foreach (['/' => '1.0', '/shop/' => '0.9', '/blog/' => '0.7', '/about/' => '0.4', '/contact/' => '0.5'] as $path => $priority) {
-        $urls[] = ['loc' => mototec_url($config, $path), 'lastmod' => '', 'priority' => $priority];
+    $static = [
+        '/' => ['1.0', $latest(array_merge($products, $posts))],
+        '/shop/' => ['0.9', $latest($products)],
+        '/blog/' => ['0.7', $latest($posts)],
+        '/about/' => ['0.4', ''],
+        '/contact/' => ['0.5', ''],
+    ];
+    foreach ($static as $path => [$priority, $lastmod]) {
+        $urls[] = ['loc' => mototec_url($config, $path), 'lastmod' => $lastmod, 'priority' => $priority, 'images' => []];
     }
-    foreach (mototec_api_all($config, 'products') ?? [] as $item) {
-        $urls[] = ['loc' => mototec_url($config, '/product/' . mototec_slug_path($item['slug']) . '/'), 'lastmod' => (string) ($item['modified'] ?? ''), 'priority' => '0.8'];
+    foreach ($products as $item) {
+        $images = [];
+        foreach (($item['images'] ?? []) as $image) {
+            $src = mototec_image_url($config, (string) ($image['src'] ?? ''));
+            if ($src !== '') {
+                $images[] = $src;
+            }
+        }
+        $urls[] = ['loc' => mototec_url($config, '/product/' . mototec_slug_path($item['slug']) . '/'), 'lastmod' => (string) ($item['modified'] ?? ''), 'priority' => '0.8', 'images' => $images];
     }
     foreach (mototec_api_list($config, 'product-categories') ?? [] as $term) {
         if ((int) ($term['count'] ?? 0) > 0) {
-            $urls[] = ['loc' => mototec_url($config, '/shop/' . mototec_slug_path($term['slug']) . '/'), 'lastmod' => '', 'priority' => '0.7'];
+            $urls[] = ['loc' => mototec_url($config, '/shop/' . mototec_slug_path($term['slug']) . '/'), 'lastmod' => '', 'priority' => '0.7', 'images' => []];
         }
     }
-    foreach (mototec_api_all($config, 'posts') ?? [] as $item) {
-        $urls[] = ['loc' => mototec_url($config, '/blog/' . mototec_slug_path($item['slug']) . '/'), 'lastmod' => (string) (($item['modified'] ?? '') ?: ($item['date'] ?? '')), 'priority' => '0.6'];
+    foreach ($posts as $item) {
+        $image = mototec_image_url($config, (string) ($item['image']['src'] ?? ''));
+        $urls[] = ['loc' => mototec_url($config, '/blog/' . mototec_slug_path($item['slug']) . '/'), 'lastmod' => (string) (($item['modified'] ?? '') ?: ($item['date'] ?? '')), 'priority' => '0.6', 'images' => $image !== '' ? [$image] : []];
     }
     foreach (mototec_api_list($config, 'post-categories') ?? [] as $term) {
         if ((int) ($term['count'] ?? 0) > 0) {
-            $urls[] = ['loc' => mototec_url($config, '/blog/category/' . mototec_slug_path($term['slug']) . '/'), 'lastmod' => '', 'priority' => '0.5'];
+            $urls[] = ['loc' => mototec_url($config, '/blog/category/' . mototec_slug_path($term['slug']) . '/'), 'lastmod' => '', 'priority' => '0.5', 'images' => []];
         }
     }
 
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     foreach ($urls as $url) {
-        $xml .= '<url><loc>' . htmlspecialchars($url['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>';
+        $xml .= '<url><loc>' . mototec_xml($url['loc']) . '</loc>';
         if ($url['lastmod'] !== '' && strtotime($url['lastmod']) !== false) {
             $xml .= '<lastmod>' . gmdate('c', (int) strtotime($url['lastmod'])) . '</lastmod>';
         }
-        $xml .= '<priority>' . $url['priority'] . '</priority></url>' . "\n";
+        $xml .= '<priority>' . $url['priority'] . '</priority>';
+        foreach (array_slice(array_unique($url['images']), 0, 1000) as $image) {
+            $xml .= '<image:image><image:loc>' . mototec_xml($image) . '</image:loc></image:image>';
+        }
+        $xml .= '</url>' . "\n";
     }
     $xml .= '</urlset>' . "\n";
 
     header('Content-Type: application/xml; charset=utf-8');
     header('Cache-Control: public, max-age=600');
     mototec_output($xml);
+}
+
+/** RSS 2.0 feed of the newest blog posts, with addresses on the store's domain. */
+function mototec_feed(array $config): void
+{
+    $posts = mototec_api_all($config, 'posts') ?? [];
+    usort($posts, static function ($a, $b) {
+        return strtotime((string) ($b['date'] ?? '')) <=> strtotime((string) ($a['date'] ?? ''));
+    });
+    $posts = array_slice($posts, 0, 30);
+    $home = mototec_url($config, '/');
+    $self = mototec_url($config, '/feed.xml');
+    $updated = isset($posts[0]['date']) && strtotime((string) $posts[0]['date']) !== false
+        ? gmdate(DATE_RSS, (int) strtotime((string) (($posts[0]['modified'] ?? '') ?: $posts[0]['date'])))
+        : gmdate(DATE_RSS);
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        . '<title>' . mototec_xml('بلاگ ' . $config['siteName']) . '</title>'
+        . '<link>' . mototec_xml(mototec_url($config, '/blog/')) . '</link>'
+        . '<atom:link href="' . mototec_xml($self) . '" rel="self" type="application/rss+xml"/>'
+        . '<description>' . mototec_xml('نوشته‌های تازه بلاگ ' . $config['siteName']) . '</description>'
+        . '<language>fa-IR</language>'
+        . '<lastBuildDate>' . $updated . '</lastBuildDate>'
+        . '<image><url>' . mototec_xml(mototec_url($config, (string) $config['logo'])) . '</url><title>' . mototec_xml('بلاگ ' . $config['siteName']) . '</title><link>' . mototec_xml($home) . '</link></image>';
+    foreach ($posts as $post) {
+        $link = mototec_url($config, '/blog/' . mototec_slug_path((string) $post['slug']) . '/');
+        $excerpt = mototec_text($post['excerpt'] ?? '');
+        $time = strtotime((string) ($post['date'] ?? ''));
+        $xml .= '<item><title>' . mototec_xml(mototec_text($post['title'] ?? '')) . '</title>'
+            . '<link>' . mototec_xml($link) . '</link>'
+            . '<guid isPermaLink="true">' . mototec_xml($link) . '</guid>'
+            . ($time !== false ? '<pubDate>' . gmdate(DATE_RSS, $time) . '</pubDate>' : '')
+            . '<description>' . mototec_xml(mototec_description($excerpt !== '' ? $excerpt : (string) ($post['content'] ?? ''), 300)) . '</description>';
+        foreach (($post['categories'] ?? []) as $term) {
+            $xml .= '<category>' . mototec_xml(mototec_text($term['name'] ?? '')) . '</category>';
+        }
+        $xml .= '</item>';
+    }
+    $xml .= '</channel></rss>' . "\n";
+
+    header('Content-Type: application/rss+xml; charset=utf-8');
+    header('Cache-Control: public, max-age=600');
+    mototec_output($xml);
+}
+
+/**
+ * /llms.txt (llmstxt.org): a short Markdown map of the store for AI assistants and answer
+ * engines: what the store is, how to reach it, and a link with a one-line summary for every
+ * category, product and post.
+ */
+function mototec_llms(array $config): void
+{
+    $line = static function (string $text): string {
+        return trim((string) preg_replace('/\s+/u', ' ', str_replace(['[', ']'], ['(', ')'], $text)));
+    };
+    $item = static function (string $name, string $url, string $note = '') use ($line): string {
+        return '- [' . $line($name) . '](' . $url . ')' . ($note !== '' ? ': ' . $line($note) : '') . "\n";
+    };
+
+    $out = '# ' . $config['siteName'] . ($config['siteNameEn'] !== '' ? ' (' . $config['siteNameEn'] . ')' : '') . "\n\n";
+    if ($config['description'] !== '') {
+        $out .= '> ' . $line($config['description']) . "\n\n";
+    }
+    $out .= 'فروشگاه آنلاین ' . $config['siteName'] . ' در ایران. زبان سایت فارسی است و قیمت‌ها به ' . $config['currency'] . ' است.' . "\n";
+    if ($config['phone'] !== '') {
+        $out .= 'تلفن و واتس‌اپ سفارش: ' . $config['phone'] . "\n";
+    }
+    if ($config['instagram'] !== '') {
+        $out .= 'اینستاگرام: ' . $config['instagram'] . "\n";
+    }
+
+    $out .= "\n## صفحه‌های اصلی\n\n"
+        . $item('فروشگاه', mototec_url($config, '/shop/'), 'همه محصولات و دسته‌ها')
+        . $item('بلاگ', mototec_url($config, '/blog/'), 'راهنمای خرید و آموزش')
+        . $item('درباره ما', mototec_url($config, '/about/'))
+        . $item('تماس', mototec_url($config, '/contact/'), 'سفارش و مشاوره خرید');
+
+    $categories = array_filter(mototec_api_list($config, 'product-categories') ?? [], static function ($term) {
+        return (int) ($term['count'] ?? 0) > 0;
+    });
+    if ($categories) {
+        $out .= "\n## دسته‌های محصول\n\n";
+        foreach ($categories as $term) {
+            $out .= $item(mototec_text($term['name']), mototec_url($config, '/shop/' . mototec_slug_path($term['slug']) . '/'), mototec_description(mototec_text($term['description'] ?? ''), 140));
+        }
+    }
+
+    $products = mototec_api_all($config, 'products') ?? [];
+    if ($products) {
+        $out .= "\n## محصولات\n\n";
+        foreach ($products as $product) {
+            $price = mototec_price($product['price'] ?? null);
+            $note = mototec_description(mototec_text(($product['short_description'] ?? '') ?: ($product['description'] ?? '')), 140);
+            if ($price !== null) {
+                $note = 'قیمت ' . number_format($price) . ' ' . $config['currency'] . (($product['stock_status'] ?? '') === 'outofstock' ? '، ناموجود' : '') . ($note !== '' ? '. ' . $note : '');
+            }
+            $out .= $item(mototec_text($product['name'] ?? ''), mototec_url($config, '/product/' . mototec_slug_path($product['slug']) . '/'), $note);
+        }
+    }
+
+    $posts = mototec_api_all($config, 'posts') ?? [];
+    if ($posts) {
+        $out .= "\n## بلاگ\n\n";
+        foreach ($posts as $post) {
+            $out .= $item(mototec_text($post['title'] ?? ''), mototec_url($config, '/blog/' . mototec_slug_path($post['slug']) . '/'), mototec_description(mototec_text($post['excerpt'] ?? ''), 140));
+        }
+    }
+
+    $out .= "\n## Optional\n\n"
+        . $item('Sitemap', mototec_url($config, '/sitemap.xml'))
+        . $item('RSS', mototec_url($config, '/feed.xml'));
+
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=600');
+    mototec_output($out);
 }
 
 /* --------------------------------------------------------------- responses */
@@ -518,11 +677,14 @@ function mototec_render(array $config, string $shell, array $page): string
         $html
     );
 
-    $title = $page['title'] . ' | ' . $config['siteName'];
+    // Google's title can differ from the share-card title (e.g. "خرید ..." for products).
+    $title = ($page['docTitle'] ?? $page['title']) . ' | ' . $config['siteName'];
     $html = preg_replace('#<title>.*?</title>#s', '<title>' . mototec_e($title) . '</title>', $html, 1, $replaced);
     $head = $replaced ? '' : '<title>' . mototec_e($title) . '</title>';
 
     if (!empty($page['noindex'])) {
+        // Replace the shell's "index, follow" rather than sending two robots tags.
+        $html = (string) preg_replace('#<meta\s+name="robots"[^>]*>#i', '', $html);
         $head .= '<meta name="robots" content="noindex, follow">';
     }
     if ($page['description'] !== '') {
@@ -627,10 +789,12 @@ function mototec_rich_text(string $html): string
 
 /* ------------------------------------------------------------------ schema */
 
+/** The same @id as the OnlineStore in the site layout's JSON-LD: one store entity for the whole site. */
 function mototec_organization(array $config): array
 {
     return [
-        '@type' => 'Organization',
+        '@type' => 'OnlineStore',
+        '@id' => mototec_url($config, '/#organization'),
         'name' => $config['siteName'],
         'url' => mototec_url($config, '/'),
         'logo' => ['@type' => 'ImageObject', 'url' => mototec_url($config, (string) $config['logo'])],
@@ -685,6 +849,10 @@ function mototec_config(): array
     $defaults = [
         'siteUrl' => 'https://mototec.ir',
         'siteName' => 'موتوتک',
+        'siteNameEn' => 'MotoTec',
+        'description' => '',
+        'phone' => '',
+        'instagram' => '',
         'apiOrigin' => 'https://admin.mototec.ir',
         'currency' => 'تومان',
         'logo' => '/icon.png',
@@ -978,6 +1146,17 @@ function mototec_date(string $value): string
         }
     }
     return gmdate('Y-m-d', $time);
+}
+
+/** "خرید X" for Google titles, unless the name in WordPress already starts with it. */
+function mototec_buy_title(string $name): string
+{
+    return preg_match('/^\s*خرید\s/u', $name) ? $name : 'خرید ' . $name;
+}
+
+function mototec_xml(string $value): string
+{
+    return htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 }
 
 function mototec_e(string $value): string

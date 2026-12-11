@@ -6,6 +6,7 @@ export const metadata = pageMeta({
   description: "محصولات موتوتک",
   path: "/product",
   image: "/images/night-ride.jpg",
+  noindex: true,
 });
 
 export default function ProductShellPage() {

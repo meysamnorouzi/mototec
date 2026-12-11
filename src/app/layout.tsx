@@ -5,7 +5,9 @@ import { MobileDock } from "@/components/mobile-dock";
 import { MotionRuntime } from "@/components/motion-runtime";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { optionalContact, site } from "@/lib/site";
+import { homeOpenGraph } from "@/lib/seo";
+import { optionalContact, site, verification } from "@/lib/site";
+import { apiOrigin } from "@/lib/wp";
 
 import "./globals.css";
 
@@ -31,7 +33,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.nameFa} | ${site.headline}`,
+    default: site.homeTitle,
     template: `%s | ${site.nameFa}`,
   },
   description: site.description,
@@ -55,52 +57,66 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: site.headline,
-    description: site.description,
-    url: "/",
-    siteName: site.nameFa,
-    locale: "fa_IR",
-    type: "website",
-    images: [{ url: "/images/night-ride.jpg", width: 1200, height: 675, alt: site.nameFa }],
-  },
+  openGraph: homeOpenGraph,
   twitter: {
     card: "summary_large_image",
-    title: site.headline,
+    title: site.homeTitle,
     description: site.description,
     images: ["/images/night-ride.jpg"],
   },
   formatDetection: { telephone: true, email: false, address: false },
+  // "Add to Home Screen" on iPhone: the store's name under the icon, full-screen launch.
+  appleWebApp: { title: site.nameFa, capable: true, statusBarStyle: "black-translucent" },
+  // Search Console / Bing Webmaster / Yandex ownership tags, set through .env when needed.
+  verification: {
+    google: verification.google || undefined,
+    yandex: verification.yandex || undefined,
+    other: verification.bing ? { "msvalidate.01": verification.bing } : undefined,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const origin = site.url.replace(/\/+$/, "");
+  const sameAs = [optionalContact.instagram, optionalContact.telegram].filter(Boolean);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Store",
+        // The same @id is used by seo.php for every product seller and article publisher,
+        // so search engines see one store behind the whole site.
+        "@type": "OnlineStore",
+        "@id": `${origin}/#organization`,
         name: site.nameFa,
         alternateName: site.nameEn,
-        url: site.url,
-        image: `${site.url}/brand/logo.jpg`,
-        logo: `${site.url}/icon.png`,
+        url: `${origin}/`,
+        image: `${origin}/brand/logo.jpg`,
+        logo: { "@type": "ImageObject", url: `${origin}/icon.png`, width: 512, height: 512 },
         description: site.description,
         slogan: site.slogan,
         telephone: site.phoneTel,
+        ...(optionalContact.email ? { email: optionalContact.email } : {}),
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: site.phoneTel,
+          contactType: "customer service",
+          areaServed: "IR",
+          availableLanguage: ["fa"],
+        },
         currenciesAccepted: "IRR",
-        areaServed: "IR",
-        inLanguage: "fa",
-        sameAs: [optionalContact.instagram],
+        areaServed: { "@type": "Country", name: "Iran" },
+        sameAs,
       },
       {
         "@type": "WebSite",
+        "@id": `${origin}/#website`,
         name: site.nameFa,
-        url: site.url,
-        inLanguage: "fa",
+        alternateName: site.nameEn,
+        url: `${origin}/`,
+        inLanguage: "fa-IR",
+        publisher: { "@id": `${origin}/#organization` },
         potentialAction: {
           "@type": "SearchAction",
-          target: `${site.url}/shop?q={search_term_string}`,
+          target: `${origin}/shop/?q={search_term_string}`,
           "query-input": "required name=search_term_string",
         },
       },
@@ -117,6 +133,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Lets CSS hide scroll-reveal content only when JavaScript will reveal it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Every product image and API answer comes from WordPress: open that connection early.
+            Images use a plain connection, fetch() a CORS one, so both are warmed. */}
+        <link rel="preconnect" href={apiOrigin()} />
+        <link rel="preconnect" href={apiOrigin()} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={apiOrigin()} />
+        {/* Served by public/seo.php on the host. */}
+        <link rel="alternate" type="application/rss+xml" title={`بلاگ ${site.nameFa}`} href="/feed.xml" />
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

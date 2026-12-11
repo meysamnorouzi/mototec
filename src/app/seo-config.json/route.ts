@@ -1,4 +1,4 @@
-import { site } from "@/lib/site";
+import { optionalContact, site } from "@/lib/site";
 import { apiOrigin } from "@/lib/wp";
 
 export const dynamic = "force-static";
@@ -8,6 +8,10 @@ export function GET() {
   return Response.json({
     siteUrl: site.url.replace(/\/+$/, ""),
     siteName: site.nameFa,
+    siteNameEn: site.nameEn,
+    description: site.description,
+    phone: site.phoneTel,
+    instagram: optionalContact.instagram,
     apiOrigin: apiOrigin(),
     currency: site.currency,
     logo: "/icon.png",

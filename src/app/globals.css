@@ -22,6 +22,14 @@
 
 /* ───────────── Base ───────────── */
 
+/* Safety net: decorations that reach past the screen edge (glows, rotating rings, tilted
+   cards) must never make the page scroll sideways on phones. "clip", not "hidden", so
+   position: sticky keeps working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   background: var(--color-void);
   color-scheme: dark;

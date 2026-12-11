@@ -8,8 +8,9 @@ import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata = pageMeta({
-  title: "درباره موتوتک",
-  description: site.description,
+  title: "درباره ما",
+  description:
+    "موتوتک فروشگاه تخصصی گجت‌ها و تجهیزات هوشمند موتورسواری است؛ از اینترکام و دوربین کلاه تا دوربین ثبت وقایع خودرو، با مشاوره پیش از خرید.",
   path: "/about",
   image: "/images/helmet-ride.jpg",
 });
@@ -43,7 +44,9 @@ export default function AboutPage() {
         imageAlt="موتورسوار با کلاه کاسکت"
       />
 
-      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:py-28 lg:grid-cols-2">
+      {/* overflow-x-clip: the spinning rings are square boxes, and their corners swing past the
+          screen edge while they turn. Clip only sideways so the glow above and below stays. */}
+      <section className="mx-auto grid max-w-7xl items-center gap-14 overflow-x-clip px-5 py-20 sm:py-28 lg:grid-cols-2">
         <div data-reveal="scale" className="relative mx-auto aspect-square w-full max-w-md">
           <div className="absolute inset-0 rounded-full border border-fire/30 shadow-[0_0_120px_-20px_rgba(255,107,0,0.6),inset_0_0_80px_-20px_rgba(255,107,0,0.5)]" />
           <div className="absolute inset-6 rounded-full border border-dashed border-white/10 [animation:spin_40s_linear_infinite]" />

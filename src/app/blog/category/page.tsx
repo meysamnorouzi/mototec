@@ -6,6 +6,7 @@ export const metadata = pageMeta({
   description: "موضوع‌های بلاگ موتوتک",
   path: "/blog/category",
   image: "/images/helmet-ride.jpg",
+  noindex: true,
 });
 
 export default function BlogCategoryShellPage() {
