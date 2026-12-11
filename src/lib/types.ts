@@ -21,6 +21,10 @@ export type Category = {
 export type GalleryImage = {
   src: string;
   alt: string;
+  /** Every size WordPress made of this image, for the browser to pick from. */
+  srcSet?: string;
+  width?: number;
+  height?: number;
 };
 
 export type StockStatus = "instock" | "outofstock" | "onbackorder" | "unknown";

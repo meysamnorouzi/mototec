@@ -31,7 +31,14 @@ export function ProductGallery({ product, images }: { product: Product; images: 
             <img
               key={image.src}
               src={image.src}
+              srcSet={image.srcSet}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              width={image.width}
+              height={image.height}
               alt={image.alt || product.name}
+              // The first photo is the product page's main image: load it first.
+              fetchPriority={index === 0 ? "high" : undefined}
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out"
               style={{
                 opacity: index === active ? 1 : 0,
@@ -89,7 +96,7 @@ export function ProductGallery({ product, images }: { product: Product; images: 
                 aria-current={index === active ? "true" : undefined}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img src={image.src} srcSet={image.srcSet} sizes="96px" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </button>
             </li>
           ))}

@@ -1,6 +1,7 @@
 import { ArrowIcon } from "@/components/icons";
 import { formatDate } from "@/lib/format";
 import type { Post } from "@/lib/types";
+import { responsiveImage } from "@/lib/images";
 
 export function PostCard({ post, large = false }: { post: Post; large?: boolean }) {
   const category = post.categories[0]?.name;
@@ -14,13 +15,18 @@ export function PostCard({ post, large = false }: { post: Post; large?: boolean 
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={post.image.src}
+              srcSet={post.image.srcSet}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              width={post.image.width}
+              height={post.image.height}
               alt={post.image.alt || post.title}
               loading="lazy"
+              decoding="async"
               className="shot h-full w-full object-cover"
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src="/images/helmet-ride.jpg" alt="" loading="lazy" className="shot h-full w-full object-cover opacity-50" />
+            <img {...responsiveImage("/images/helmet-ride.jpg")} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" className="shot h-full w-full object-cover opacity-50" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-carbon via-transparent to-transparent" />
           {category ? (
@@ -53,10 +59,19 @@ export function FeaturedPost({ post }: { post: Post }) {
       <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[26rem]">
         {post.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.image.src} alt={post.image.alt || post.title} className="shot absolute inset-0 h-full w-full object-cover" />
+          <img
+            src={post.image.src}
+            srcSet={post.image.srcSet}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            width={post.image.width}
+            height={post.image.height}
+            alt={post.image.alt || post.title}
+            decoding="async"
+            className="shot absolute inset-0 h-full w-full object-cover"
+          />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/images/helmet-ride.jpg" alt="" className="shot absolute inset-0 h-full w-full object-cover opacity-60" />
+          <img {...responsiveImage("/images/helmet-ride.jpg")} sizes="(min-width: 1024px) 50vw, 100vw" alt="" decoding="async" className="shot absolute inset-0 h-full w-full object-cover opacity-60" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-carbon to-transparent lg:bg-gradient-to-l" />
       </div>

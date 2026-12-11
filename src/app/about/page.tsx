@@ -51,7 +51,7 @@ export default function AboutPage() {
           <div className="absolute inset-0 rounded-full border border-fire/30 shadow-[0_0_120px_-20px_rgba(255,107,0,0.6),inset_0_0_80px_-20px_rgba(255,107,0,0.5)]" />
           <div className="absolute inset-6 rounded-full border border-dashed border-white/10 [animation:spin_40s_linear_infinite]" />
           <div className="absolute inset-0 rounded-full [animation:spin_8s_linear_infinite] [background:conic-gradient(from_0deg,transparent_0_80%,rgba(255,170,80,0.9)_95%,transparent)] [mask:radial-gradient(circle,transparent_69%,#000_70%,#000_71%,transparent_72%)]" />
-          <Image src="/brand/emblem.png" alt="نشان موتوتک" width={372} height={339} className="absolute inset-[18%] h-auto w-[64%] drop-shadow-[0_0_40px_rgba(255,107,0,0.4)]" />
+          <Image src="/brand/emblem.webp" alt="نشان موتوتک" width={372} height={339} className="absolute inset-[18%] h-auto w-[64%] drop-shadow-[0_0_40px_rgba(255,107,0,0.4)]" />
         </div>
 
         <div>

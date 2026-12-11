@@ -1,5 +1,6 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SplitWords } from "@/components/split-words";
+import { responsiveImage } from "@/lib/images";
 
 export function PageHeader({
   eyebrow,
@@ -25,7 +26,14 @@ export function PageHeader({
       className={`relative isolate overflow-hidden bg-void ${compact ? "min-h-[46svh] md:min-h-[52vh]" : "min-h-[58svh] md:min-h-[70vh]"}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt={imageAlt} className="header-drift absolute inset-0 h-full w-full object-cover opacity-55" />
+      <img
+        {...responsiveImage(image)}
+        sizes="100vw"
+        alt={imageAlt}
+        fetchPriority="high"
+        decoding="async"
+        className="header-drift absolute inset-0 h-full w-full object-cover opacity-55"
+      />
       <div className="absolute inset-0 bg-gradient-to-t from-void via-void/70 to-void/20" />
       <div className="absolute inset-0 bg-gradient-to-l from-void/80 via-transparent to-transparent" />
       <div className="grid-bg absolute inset-0 opacity-60" />

@@ -45,7 +45,7 @@ export function SiteFooter() {
         <div data-reveal>
           <Link href="/" className="flex items-center gap-3">
             <span className="relative h-14 w-14 overflow-hidden rounded-full ring-1 ring-fire/40">
-              <Image src="/brand/logo.jpg" alt="" fill sizes="56px" loading="eager" className="scale-[1.12] object-cover" />
+              <Image src="/brand/logo-192.webp" alt="" fill sizes="56px" loading="eager" className="scale-[1.12] object-cover" />
             </span>
             <span>
               <Wordmark className="text-2xl" />

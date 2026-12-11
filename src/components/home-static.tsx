@@ -16,6 +16,7 @@ import {
 import { SectionHeading } from "@/components/section-heading";
 import { optionalContact, site } from "@/lib/site";
 import { whyMototec } from "@/lib/storefront";
+import { responsiveImage } from "@/lib/images";
 
 const whyIcons = [TargetIcon, ShieldIcon, TruckIcon, HeadsetIcon];
 
@@ -210,7 +211,7 @@ export function InstagramBlock() {
                   >
                     <span className="block rounded-full bg-carbon p-[3px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.image} alt="" loading="lazy" className="h-14 w-14 rounded-full object-cover" />
+                      <img {...responsiveImage(item.image)} sizes="56px" alt="" loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover" />
                     </span>
                   </a>
                   <span className="w-full truncate text-center text-[11px] text-white/60">{item.label}</span>
@@ -234,7 +235,7 @@ export function InstagramBlock() {
               <div className="flex items-center gap-3 px-3 pb-3 pt-2">
                 <span className="rounded-full bg-gradient-to-tr from-blaze via-fire to-gold p-[2px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/logo.jpg" alt="" className="h-10 w-10 rounded-full border-2 border-void object-cover" />
+                  <img src="/brand/logo-192.webp" alt="" width={40} height={40} loading="lazy" className="h-10 w-10 rounded-full border-2 border-void object-cover" />
                 </span>
                 <div className="min-w-0 flex-1" dir="ltr">
                   <p className="truncate text-sm font-semibold">{site.instagramHandle}</p>
@@ -247,9 +248,11 @@ export function InstagramBlock() {
                   <li key={src} className="group relative aspect-square overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={src}
+                      {...responsiveImage(src)}
+                      sizes="128px"
                       alt=""
                       loading="lazy"
+                      decoding="async"
                       className="shot h-full w-full object-cover"
                       style={{ transitionDelay: `${index * 40}ms` }}
                     />

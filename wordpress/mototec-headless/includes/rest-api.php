@@ -236,18 +236,7 @@ function mototec_map_product($product) {
 }
 
 function mototec_map_post($post) {
-    $thumb = (int) get_post_thumbnail_id($post);
-    $image = null;
-    if ($thumb) {
-        $src = wp_get_attachment_image_url($thumb, 'large');
-        if ($src) {
-            $alt = (string) get_post_meta($thumb, '_wp_attachment_image_alt', true);
-            $image = [
-                'src' => $src,
-                'alt' => $alt !== '' ? $alt : get_the_title($post),
-            ];
-        }
-    }
+    $image = mototec_image_data(get_post_thumbnail_id($post), get_the_title($post));
 
     $categories = [];
     $terms = get_the_terms($post, 'category');
@@ -316,15 +305,10 @@ function mototec_product_images($product) {
 
     $images = [];
     foreach ($ids as $id) {
-        $src = wp_get_attachment_image_url($id, 'large');
-        if (!$src) {
-            continue;
+        $image = mototec_image_data($id, $product->get_name());
+        if ($image !== null) {
+            $images[] = $image;
         }
-        $alt = (string) get_post_meta($id, '_wp_attachment_image_alt', true);
-        $images[] = [
-            'src' => $src,
-            'alt' => $alt !== '' ? $alt : $product->get_name(),
-        ];
     }
     return $images;
 }

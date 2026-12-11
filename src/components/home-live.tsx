@@ -13,6 +13,7 @@ import { categoryImage } from "@/lib/seo";
 import { featuredProducts, newestProducts, orderedStorefrontCategories } from "@/lib/storefront";
 import type { Category } from "@/lib/types";
 import { useLive } from "@/lib/use-live";
+import { responsiveImage } from "@/lib/images";
 
 /* ───────────── Categories bento ───────────── */
 
@@ -76,9 +77,11 @@ function CategoryBento({ categories }: { categories: Category[] }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={categoryImage(category.slug)}
+                {...responsiveImage(categoryImage(category.slug))}
+                sizes={first ? "(min-width: 640px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                 alt=""
                 loading="lazy"
+                decoding="async"
                 className="shot absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-void via-void/55 to-void/5" />

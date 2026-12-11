@@ -2,7 +2,7 @@
 /**
  * Plugin Name: موتوتک هدلس
  * Description: فیلدهای محصول موتوتک و API هدلس برای محصولات، دسته‌ها و بلاگ.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: MotoTec
  * Text Domain: mototec-headless
  */
@@ -11,10 +11,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('MOTOTEC_HEADLESS_VERSION', '1.1.0');
+define('MOTOTEC_HEADLESS_VERSION', '1.2.0');
 
 require_once __DIR__ . '/includes/product-fields.php';
 require_once __DIR__ . '/includes/settings.php';
+require_once __DIR__ . '/includes/images.php';
 require_once __DIR__ . '/includes/rest-api.php';
 require_once __DIR__ . '/includes/catalog-import.php';
 require_once __DIR__ . '/includes/blog-import.php';

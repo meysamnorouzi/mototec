@@ -1,7 +1,15 @@
 import type { Category, Faq, GalleryImage, Post, Product, Spec, StockStatus } from "./types";
 import { stripHtml } from "./format";
 
-type ApiImage = { src?: string; alt?: string };
+type ApiImage = { src?: string; alt?: string; srcset?: string; width?: number; height?: number };
+
+/** srcset and real size from the plugin (1.2+), so the browser loads a small file on phones and keeps room for the image. */
+function imageExtras(image: ApiImage): Pick<GalleryImage, "srcSet" | "width" | "height"> {
+  return {
+    ...(image.srcset ? { srcSet: image.srcset } : {}),
+    ...(image.width && image.height ? { width: image.width, height: image.height } : {}),
+  };
+}
 type ApiTerm = {
   id?: number;
   slug?: string;
@@ -136,6 +144,7 @@ function mapProduct(product: ApiProduct): Product {
     .map<GalleryImage>((image) => ({
       src: image.src,
       alt: text(image.alt) || text(product.name),
+      ...imageExtras(image),
     }));
   const price = money(product.price);
   const regularPrice = money(product.regular_price);
@@ -179,7 +188,7 @@ function mapProduct(product: ApiProduct): Product {
 
 function mapPost(post: ApiPost): Post {
   const image = post.image?.src
-    ? { src: post.image.src, alt: text(post.image.alt) || text(post.title) }
+    ? { src: post.image.src, alt: text(post.image.alt) || text(post.title), ...imageExtras(post.image) }
     : null;
 
   return {

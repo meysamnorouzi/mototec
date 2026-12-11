@@ -111,7 +111,7 @@ export function SiteHeader() {
         >
           <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="موتوتک، صفحه اصلی" onClick={() => setOpen(false)}>
             <span className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-fire/40 transition duration-500 group-hover:shadow-[0_0_24px_rgba(255,107,0,0.7)] md:h-11 md:w-11">
-              <Image src="/brand/logo.jpg" alt="" fill sizes="44px" loading="eager" className="scale-[1.12] object-cover" />
+              <Image src="/brand/logo-192.webp" alt="" fill sizes="44px" loading="eager" className="scale-[1.12] object-cover" />
             </span>
             <Wordmark className="hidden sm:inline" />
           </Link>

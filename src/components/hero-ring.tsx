@@ -42,7 +42,7 @@ export function HeroRing() {
         style={{ left: "var(--cx, 30%)", top: "var(--cy, 50%)", width: "calc(var(--r, 200px) * 1.18)" }}
         aria-hidden
       >
-        <Image src="/brand/emblem.png" alt="" width={372} height={339} preload className="h-auto w-full" />
+        <Image src="/brand/emblem.webp" alt="" width={372} height={339} preload className="h-auto w-full" />
       </div>
 
       {/* Edge shading keeps text readable over the ring and grid. */}

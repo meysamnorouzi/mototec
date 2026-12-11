@@ -18,8 +18,13 @@ export function ProductCard({ product }: { product: Product }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.image.src}
+              srcSet={product.image.srcSet}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              width={product.image.width}
+              height={product.image.height}
               alt={product.image.alt || product.name}
               loading="lazy"
+              decoding="async"
               className="shot h-full w-full object-cover"
             />
           ) : (

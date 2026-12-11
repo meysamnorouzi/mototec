@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { responsiveImage } from "@/lib/images";
 
 const text =
   "هر سفر با موتور قصهٔ خودش را دارد. ما گجت‌هایی می‌آوریم که این قصه را امن‌تر، هوشمندتر و لذت‌بخش‌تر کنند؛ چون موتورسواری یعنی همیشه یک قدم جلوتر بودن.";
@@ -53,7 +54,7 @@ export function Manifesto() {
     <section ref={sectionRef} className="relative isolate overflow-hidden py-32 sm:py-48">
       <div ref={imageRef} className="absolute inset-0 -z-10 will-change-transform">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/night-ride.jpg" alt="" loading="lazy" className="h-full w-full object-cover opacity-35" />
+        <img {...responsiveImage("/images/night-ride.jpg")} sizes="100vw" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-35" />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-void via-void/60 to-void" />
       <div className="grid-bg absolute inset-0 -z-10 opacity-50" />
