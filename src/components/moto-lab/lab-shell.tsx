@@ -178,7 +178,7 @@ function StagePanel({ target, shown }: { target: StageTarget; shown: StageShow }
         </div>
         <span className="hud flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-[9px] text-white/60">
           <span className={`h-1.5 w-1.5 rounded-full ${target.lit ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-fire animate-[pulse-dot_1.6s_ease-in-out_infinite]"}`} />
-          {shown.real ? "Photo 3D" : "Live 3D"}
+          {shown.real ? (shown.real.asset.kind === "glb" ? "Real 3D" : "Photo 3D") : "Live 3D"}
         </span>
       </div>
 
@@ -196,7 +196,7 @@ function StagePanel({ target, shown }: { target: StageTarget; shown: StageShow }
           <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-white/20 hover:text-white/70">
             {credit.license}
           </a>{" "}
-          · cut out &amp; raised into 3D
+          · {shown.real?.asset.kind === "relief" ? "cut out & raised into 3D" : "3D model"}
         </p>
       ) : null}
 

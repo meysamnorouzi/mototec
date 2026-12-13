@@ -80,6 +80,10 @@ const sources = [
   { label: "ایساتیس موتور", url: "https://isatismotor.com/" },
   { label: "کرمان‌موتور: سرویس در محل", url: "https://emdad.kermanmotor.com/periodic-service" },
   { label: "خودرو۴۵: شرایط گواهینامه موتور", url: "https://khodro45.com/mag/motorcycle-driving-license-terms/" },
+  {
+    label: "عکس سه‌بعدی نینجا ۴۰۰: Mr.choppers، ویکی‌مدیا (CC BY-SA 4.0، بُرش‌خورده و برجسته‌شده)",
+    url: "https://commons.wikimedia.org/wiki/File:Kawasaki_Ninja_400_KRT_Edition_(facelift_model)_right_side.jpg",
+  },
 ];
 
 function MarkCell({ mark, strong = false }: { mark: Mark; strong?: boolean }) {

@@ -297,6 +297,28 @@ function addReveal(material: import("three").Material, uniforms: RevealUniforms)
   material.customProgramCacheKey = () => "reveal";
 }
 
+/** A sheet of light: bright in the middle, fading to nothing at every edge. */
+function sheetTexture(three: Three) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  const image = ctx.createImageData(64, 64);
+  for (let y = 0; y < 64; y += 1) {
+    for (let x = 0; x < 64; x += 1) {
+      const fx = Math.sin(((x + 0.5) / 64) * Math.PI);
+      const fy = Math.sin(((y + 0.5) / 64) * Math.PI);
+      const value = Math.pow(fx, 1.6) * Math.pow(fy, 0.7);
+      const i = (y * 64 + x) * 4;
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = Math.round(value * 255);
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new three.CanvasTexture(canvas);
+  texture.colorSpace = three.SRGBColorSpace;
+  return texture;
+}
+
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
@@ -582,9 +604,17 @@ export function BikeStage({ target, className = "" }: { target: StageTarget; cla
 
       /* Scan bar that sweeps through the bike when a result lands. */
       const scanMat = track(
-        new three.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0, blending: three.AdditiveBlending, depthWrite: false }),
+        new three.MeshBasicMaterial({
+          color: 0xff8a2a,
+          map: track(sheetTexture(three)),
+          transparent: true,
+          opacity: 0,
+          blending: three.AdditiveBlending,
+          depthWrite: false,
+          side: three.DoubleSide,
+        }),
       );
-      const scanBar = new three.Mesh(track(new three.BoxGeometry(0.025, 2.3, 1.5)), scanMat);
+      const scanBar = new three.Mesh(track(new three.PlaneGeometry(1.5, 2.3).rotateY(Math.PI / 2)), scanMat);
       scanBar.position.y = 1.15;
       bike.add(scanBar);
 
@@ -956,11 +986,11 @@ export function BikeStage({ target, className = "" }: { target: StageTarget; cla
           scanMat.opacity = 0;
           bodyMat.emissive.setRGB(0, 0, 0);
         }
-        if (shownReal) shownReal.uniforms.uGlow.value = scanT < 1 ? Math.sin(scanT * Math.PI) * 0.22 : 0;
+        if (shownReal) shownReal.uniforms.uGlow.value = scanT < 1 ? Math.sin(scanT * Math.PI) * 0.1 : 0;
         // While a real bike is printing, the scan bar rides the cut.
         if (shownReal && realBlend > 0 && realBlend < 1) {
           scanBar.position.x = reveal;
-          scanMat.opacity = Math.max(scanMat.opacity, Math.sin(realBlend * Math.PI) * 0.4);
+          scanMat.opacity = Math.max(scanMat.opacity, Math.sin(realBlend * Math.PI) * 0.8);
         }
         floorMat.uniforms.uScan!.value = scanT;
         floorMat.uniforms.uTime!.value = elapsed;
