@@ -106,6 +106,7 @@ export function Compare() {
                   value={model?.id ?? null}
                   exclude={ids.filter((id) => id !== model?.id)}
                   placeholder={slot === 0 ? "موتور اول" : "افزودن موتور"}
+                  align={slot === 2 ? "end" : "start"}
                   onChange={(id) => {
                     const next = [...ids];
                     next[slot] = id;
@@ -165,7 +166,7 @@ function Radar({ models, onHover }: { models: MotoModel[]; onHover: (model: Moto
 
   return (
     <div className="surface grid items-center gap-6 rounded-[2rem] p-5 sm:p-6 md:grid-cols-[1fr_auto]">
-      <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-[22rem]" role="img" aria-label="نمودار مقایسه امتیازها">
+      <svg viewBox={`-28 2 ${size + 56} ${size - 4}`} className="mx-auto w-full max-w-[24rem]" role="img" aria-label="نمودار مقایسه امتیازها">
         {[1, 2, 3, 4, 5].map((level) => (
           <polygon
             key={level}
@@ -177,11 +178,20 @@ function Radar({ models, onHover }: { models: MotoModel[]; onHover: (model: Moto
         ))}
         {axes.map((axis, index) => {
           const [x, y] = point(index, 5);
-          const [lx, ly] = point(index, 6.1);
+          const [lx, ly] = point(index, 5.55);
+          // Side labels grow away from the chart, so they never sit on a data point.
+          const side = lx < center - 8 ? "end" : lx > center + 8 ? "start" : "middle";
           return (
             <g key={axis.label}>
               <line x1={center} y1={center} x2={x} y2={y} stroke="rgb(255 255 255 / 0.06)" />
-              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className="fill-white/55 text-[11px]">
+              <text
+                x={lx + (side === "end" ? -4 : side === "start" ? 4 : 0)}
+                y={ly + (side === "middle" ? (ly < center ? -6 : 6) : 0)}
+                direction="ltr"
+                textAnchor={side}
+                dominantBaseline="middle"
+                className="fill-white/60 text-[13px]"
+              >
                 {axis.label}
               </text>
             </g>
@@ -298,9 +308,9 @@ function SpecTable({
                           <span className={value ? "text-emerald-400" : "text-white/35"}>{value ? "دارد" : "ندارد"}</span>
                         ) : (
                           <span className="flex flex-col gap-1.5">
-                            <span className={`text-xs ${winner ? "font-bold" : ""}`}>
-                              {row.show ? row.show(model) : typeof value === "number" ? formatNumber(value) : value}
-                              {winner ? <span className="ms-2 rounded-full bg-fire/15 px-1.5 py-0.5 text-[9px] text-fire">برتر</span> : null}
+                            <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 ${winner ? "font-bold" : ""}`}>
+                              <span>{row.show ? row.show(model) : typeof value === "number" ? formatNumber(value) : value}</span>
+                              {winner ? <span className="shrink-0 rounded-full bg-fire/15 px-1.5 py-0.5 text-[9px] font-normal leading-none text-fire">برتر</span> : null}
                             </span>
                             {row.better && typeof value === "number" && (value > 0 || row.better === "low") ? (
                               <span className="h-1 w-full max-w-[9rem] overflow-hidden rounded-full bg-white/5">

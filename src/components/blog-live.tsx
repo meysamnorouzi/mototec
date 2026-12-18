@@ -139,7 +139,7 @@ function Article({
           ) : null}
         </article>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside className="lg:sticky lg:top-28 lg:self-start" data-ga-area="blog_post_sidebar">
           <div className="surface rounded-[1.75rem] p-6">
             <p className="hud text-[10px] text-fire">مشاوره رایگان</p>
             <p className="mt-3 text-lg font-bold leading-8">برای انتخاب گجت مناسب سؤال داری؟</p>

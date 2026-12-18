@@ -1,3 +1,5 @@
+import { TrackPageState } from "@/components/analytics";
+
 export function LiveNotice({ status }: { status: "loading" | "error" }) {
   if (status === "loading") {
     return (
@@ -10,6 +12,8 @@ export function LiveNotice({ status }: { status: "loading" | "error" }) {
 
   return (
     <div className="mx-auto flex min-h-[70svh] max-w-xl flex-col items-center justify-center px-5 pt-24 text-center">
+      {/* Reported to GA so a WordPress outage shows up as a spike of "exception" events. */}
+      <TrackPageState state="error" description="store_load_failed" />
       <span className="mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-fire/40 bg-fire/10 text-2xl text-fire">
         !
       </span>

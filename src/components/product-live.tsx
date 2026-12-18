@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { TrackPageState } from "@/components/analytics";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqList } from "@/components/faq-list";
 import { BoxIcon, CheckIcon, InstagramIcon, PhoneIcon, ShieldIcon, TruckIcon } from "@/components/icons";
@@ -11,6 +12,7 @@ import { PriceTag, StockBadge } from "@/components/price-tag";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductGrid } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
+import { leaveItem, trackViewItem } from "@/lib/analytics";
 import { formatNumber } from "@/lib/format";
 import { sanitizeRichText } from "@/lib/html";
 import { loadCategoryTree, loadProducts } from "@/lib/live";
@@ -37,6 +39,14 @@ export function ProductLive() {
     document.title = `${product.name} | ${site.nameFa}`;
   }, [product]);
 
+  // view_item once per product; while the page is open, call and Instagram clicks carry this product.
+  useEffect(() => {
+    if (!product) return;
+    trackViewItem(product);
+    return () => leaveItem(product);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   useEffect(() => {
     const target = buyRef.current;
     if (!target) return;
@@ -54,13 +64,16 @@ export function ProductLive() {
 
   if (!product) {
     return (
-      <PageHeader
-        eyebrow="۴۰۴"
-        title="این محصول پیدا نشد"
-        description="اگر تازه اضافه شده، صفحه را یک‌بار تازه کنید."
-        image="/images/night-ride.jpg"
-        compact
-      />
+      <>
+        <TrackPageState state="not_found" />
+        <PageHeader
+          eyebrow="۴۰۴"
+          title="این محصول پیدا نشد"
+          description="اگر تازه اضافه شده، صفحه را یک‌بار تازه کنید."
+          image="/images/night-ride.jpg"
+          compact
+        />
+      </>
     );
   }
 
@@ -137,6 +150,7 @@ export function ProductLive() {
 
               <div
                 ref={buyRef}
+                data-ga-area="product_buy_box"
                 className="fade-up spot surface mt-8 rounded-[1.75rem] p-6"
                 style={{ "--d": "400ms" } as React.CSSProperties}
               >
@@ -269,7 +283,7 @@ export function ProductLive() {
               href={primary ? `/shop/${primary.slug}/` : undefined}
               linkLabel={primary ? `دسته ${primary.name}` : undefined}
             />
-            <ProductGrid products={related} columns={4} />
+            <ProductGrid products={related} columns={4} list={{ id: "related_products", name: "Related products" }} />
           </section>
         ) : null}
       </div>
@@ -279,6 +293,7 @@ export function ProductLive() {
           showBar ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
         }`}
         aria-hidden={!showBar}
+        data-ga-area="product_sticky_bar"
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs text-white/60">{product.name}</p>

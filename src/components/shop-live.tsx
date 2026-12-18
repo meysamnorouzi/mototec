@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 
+import { TrackPageState } from "@/components/analytics";
 import { LiveNotice } from "@/components/live-notice";
 import { PageHeader } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-card";
@@ -62,13 +63,16 @@ function CategoryView({
   const category = findCategory(tree, slug);
   if (!category) {
     return (
-      <PageHeader
-        eyebrow="فروشگاه"
-        title="این دسته پیدا نشد"
-        description="اگر تازه ساخته شده، صفحه را یک‌بار تازه کنید."
-        image="/images/night-ride.jpg"
-        compact
-      />
+      <>
+        <TrackPageState state="not_found" />
+        <PageHeader
+          eyebrow="فروشگاه"
+          title="این دسته پیدا نشد"
+          description="اگر تازه ساخته شده، صفحه را یک‌بار تازه کنید."
+          image="/images/night-ride.jpg"
+          compact
+        />
+      </>
     );
   }
 
@@ -106,7 +110,7 @@ function CategoryView({
         ) : null}
       </PageHeader>
       <div className="mx-auto max-w-7xl px-5 py-12 sm:py-16">
-        <ProductGrid products={items} columns={4} />
+        <ProductGrid products={items} columns={4} list={{ id: `category_${slug}`, name: `Category: ${category.name}` }} />
       </div>
     </>
   );

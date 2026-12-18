@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, type FormEvent } from "react";
+import { useEffect, useMemo, type FormEvent } from "react";
 
 import { ChevronIcon, SearchIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-card";
 import { browseProducts } from "@/lib/browse";
+import { trackSearch } from "@/lib/analytics";
 import { formatNumber } from "@/lib/format";
 import type { Category, Product } from "@/lib/types";
 
@@ -52,6 +53,12 @@ export function ShopCatalog({
   const router = useRouter();
   const list = useMemo(() => browseProducts(products, { search: q, sort, page }), [products, q, sort, page]);
   const chips = categories.flatMap((category) => [category, ...category.children]);
+
+  // GA4 already logs view_search_results from the ?q= address; this adds how many products matched,
+  // so searches that found nothing (products people want but the shop lacks) can be listed.
+  useEffect(() => {
+    if (q) trackSearch(q, list.total);
+  }, [q, list.total]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,7 +133,11 @@ export function ShopCatalog({
         ) : null}
       </div>
       <div className="mt-6">
-        <ProductGrid products={list.items} columns={4} />
+        <ProductGrid
+          products={list.items}
+          columns={4}
+          list={q ? { id: "search_results", name: "Search results" } : { id: "shop", name: "Shop" }}
+        />
       </div>
       <Pager page={list.page} totalPages={list.totalPages} q={q} sort={sort} />
     </div>

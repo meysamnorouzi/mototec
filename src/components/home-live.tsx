@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 
+import { TrackItemList } from "@/components/analytics";
 import { ArrowUpLeftIcon, ChevronIcon } from "@/components/icons";
 import { CardSkeletons } from "@/components/live-notice";
 import { FeaturedPost, PostCard } from "@/components/post-card";
@@ -10,10 +11,14 @@ import { SectionHeading } from "@/components/section-heading";
 import { formatNumber } from "@/lib/format";
 import { loadCategoryTree, loadPosts, loadProducts } from "@/lib/live";
 import { categoryImage } from "@/lib/seo";
+import type { ItemList } from "@/lib/analytics";
 import { featuredProducts, newestProducts, orderedStorefrontCategories } from "@/lib/storefront";
 import type { Category } from "@/lib/types";
 import { useLive } from "@/lib/use-live";
 import { responsiveImage } from "@/lib/images";
+
+const BEST_SELLERS: ItemList = { id: "home_best_sellers", name: "Home: best sellers" };
+const NEW_ARRIVALS: ItemList = { id: "home_new_arrivals", name: "Home: new arrivals" };
 
 /* ───────────── Categories bento ───────────── */
 
@@ -167,6 +172,7 @@ export function FeaturedRail() {
       </div>
 
       <div className="mt-10 sm:mt-14">
+        {items ? <TrackItemList list={BEST_SELLERS} products={items} /> : null}
         {items ? (
           <ul
             ref={railRef}
@@ -179,7 +185,7 @@ export function FeaturedRail() {
                 style={{ "--d": `${Math.min(index, 4) * 90}ms` } as React.CSSProperties}
                 className="w-[72vw] shrink-0 snap-start sm:w-[19rem] lg:w-[21rem]"
               >
-                <ProductCard product={product} />
+                <ProductCard product={product} list={BEST_SELLERS} index={index} />
               </li>
             ))}
           </ul>
@@ -217,7 +223,7 @@ export function NewestProducts() {
         href="/shop?sort=new"
         linkLabel="همه جدیدها"
       />
-      {items ? <ProductGrid products={items} columns={4} /> : <CardSkeletons count={4} className="grid-cols-2" />}
+      {items ? <ProductGrid products={items} columns={4} list={NEW_ARRIVALS} /> : <CardSkeletons count={4} className="grid-cols-2" />}
     </section>
   );
 }

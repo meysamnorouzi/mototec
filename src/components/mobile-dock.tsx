@@ -14,6 +14,7 @@ export function MobileDock() {
     <nav
       className="fixed inset-x-3 bottom-3 z-40 pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="میانبر"
+      data-ga-area="mobile_dock"
     >
       <ul className="glass grid grid-cols-5 items-end rounded-[1.6rem] px-1 py-1.5 text-[10px] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.9)]">
         <DockItem href="/" label="خانه" active={at("/")} icon={<HomeIcon size={20} />} />

@@ -57,14 +57,27 @@ export function PartsGear() {
 
 function Consumables({ model }: { model: MotoModel }) {
   const c = model.consumables;
-  const items = [
-    c.oil ? { label: "روغن موتور", value: `${c.oil}${c.oilLiters ? ` · ${formatNumber(c.oilLiters)} لیتر` : ""}` } : null,
+  type Item = { label: string; value: React.ReactNode };
+  const rows: (Item | null)[] = [
+    c.oil
+      ? {
+          label: "روغن موتور",
+          // Grade (Latin) and amount (Persian) are isolated, so bidi never reorders them.
+          value: (
+            <>
+              <bdi dir="ltr">{c.oil}</bdi>
+              {c.oilLiters ? <span className="font-normal text-white/60"> · {formatNumber(c.oilLiters)} لیتر</span> : null}
+            </>
+          ),
+        }
+      : null,
     c.sparkPlug ? { label: "شمع", value: c.sparkPlug } : null,
     { label: "لاستیک جلو", value: c.tireFront },
     { label: "لاستیک عقب", value: c.tireRear },
     { label: "انتقال قدرت", value: c.drive },
     { label: "باتری", value: c.battery },
-  ].filter((item): item is { label: string; value: string } => item !== null);
+  ];
+  const items = rows.filter((item): item is Item => item !== null);
 
   return (
     <div className="surface rounded-[2rem] p-5 sm:p-6">
@@ -73,9 +86,7 @@ function Consumables({ model }: { model: MotoModel }) {
         {items.map((item, index) => (
           <div key={item.label} className="row-in bg-carbon p-4" style={{ "--d": `${index * 60}ms` } as React.CSSProperties}>
             <dt className="text-[11px] text-white/45">{item.label}</dt>
-            <dd className="mt-1.5 text-sm font-bold" dir="auto">
-              {item.value}
-            </dd>
+            <dd className="mt-1.5 text-sm font-bold leading-6">{typeof item.value === "string" ? <bdi>{item.value}</bdi> : item.value}</dd>
           </div>
         ))}
       </dl>
@@ -108,7 +119,11 @@ function Gear({ model }: { model: MotoModel }) {
             ) : !data ? (
               <CardSkeletons count={2} className="!grid-cols-2" />
             ) : products.length > 0 ? (
-              <ProductGrid products={products} columns={products.length >= 4 ? 4 : 3} />
+              <ProductGrid
+                products={products}
+                columns={products.length >= 4 ? 4 : 3}
+                list={{ id: `moto_lab_${pick.slug}`, name: `Moto lab: ${pick.title}` }}
+              />
             ) : (
               <p className="rounded-2xl border border-dashed border-white/10 p-5 text-sm text-white/45">
                 هنوز کالایی در این دسته نیست. وقتی در ووکامرس اضافه شود، همین‌جا می‌آید.

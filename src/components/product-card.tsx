@@ -1,9 +1,12 @@
+import { TrackItemList } from "@/components/analytics";
 import { ArrowUpLeftIcon } from "@/components/icons";
 import { PriceTag, StockBadge } from "@/components/price-tag";
 import { ProductCover } from "@/components/product-cover";
+import { gaItem, type ItemList } from "@/lib/analytics";
 import type { Product } from "@/lib/types";
 
-export function ProductCard({ product }: { product: Product }) {
+/** `list` names the list the card sits in, so GA can report which list sold the click (select_item). */
+export function ProductCard({ product, list, index }: { product: Product; list?: ItemList; index?: number }) {
   const onSale = product.price != null && product.regularPrice != null && product.regularPrice > product.price;
 
   return (
@@ -11,7 +14,11 @@ export function ProductCard({ product }: { product: Product }) {
       data-tilt="6"
       className="spot group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-carbon shadow-[0_30px_60px_-40px_rgba(0,0,0,1)]"
     >
-      <a href={`/product/${product.slug}/`} className="flex h-full flex-col">
+      <a
+        href={`/product/${product.slug}/`}
+        className="flex h-full flex-col"
+        data-ga-item={list ? JSON.stringify(gaItem(product, { list, index })) : undefined}
+      >
         <div className="relative aspect-[4/5] overflow-hidden bg-steel">
           {product.image ? (
             // Remote WordPress media hosts vary, so this stays a plain image.
@@ -54,7 +61,16 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
-export function ProductGrid({ products, columns = 3 }: { products: Product[]; columns?: 3 | 4 }) {
+export function ProductGrid({
+  products,
+  columns = 3,
+  list,
+}: {
+  products: Product[];
+  columns?: 3 | 4;
+  /** When given, GA gets view_item_list for this grid and select_item for clicks on it. */
+  list?: ItemList;
+}) {
   if (products.length === 0) {
     return (
       <div className="surface rounded-[1.75rem] px-6 py-20 text-center">
@@ -65,12 +81,15 @@ export function ProductGrid({ products, columns = 3 }: { products: Product[]; co
   }
 
   return (
-    <ul className={`grid gap-4 sm:gap-5 ${columns === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 xl:grid-cols-3"}`}>
-      {products.map((product, index) => (
-        <li key={product.id} data-reveal style={{ "--d": `${(index % 4) * 90}ms` } as React.CSSProperties}>
-          <ProductCard product={product} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {list ? <TrackItemList list={list} products={products} /> : null}
+      <ul className={`grid gap-4 sm:gap-5 ${columns === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 xl:grid-cols-3"}`}>
+        {products.map((product, index) => (
+          <li key={product.id} data-reveal style={{ "--d": `${(index % 4) * 90}ms` } as React.CSSProperties}>
+            <ProductCard product={product} list={list} index={index} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

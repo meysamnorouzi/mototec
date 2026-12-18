@@ -1,10 +1,12 @@
 import Link from "next/link";
 
+import { TrackPageState } from "@/components/analytics";
 import { ArrowIcon } from "@/components/icons";
 
 export default function NotFound() {
   return (
     <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-5 text-center">
+      <TrackPageState state="not_found" />
       <div className="grid-bg absolute inset-0" />
       <div className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-fire/30 shadow-[0_0_120px_-10px_rgba(255,107,0,0.5),inset_0_0_120px_-10px_rgba(255,107,0,0.35)]" />
       <div className="relative">

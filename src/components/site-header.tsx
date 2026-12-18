@@ -204,7 +204,7 @@ export function SiteHeader() {
         <div id="mobile-nav" className="overlay-in fixed inset-0 z-40 overflow-y-auto bg-void/95 backdrop-blur-xl md:hidden">
           <div className="grid-bg pointer-events-none absolute inset-0" />
           <div className="pointer-events-none absolute -left-20 top-20 h-72 w-72 rounded-full bg-fire/20 blur-[100px]" />
-          <nav className="relative flex min-h-full flex-col px-6 pb-32 pt-28" aria-label="موبایل">
+          <nav className="relative flex min-h-full flex-col px-6 pb-32 pt-28" aria-label="موبایل" data-ga-area="mobile_menu">
             <ul className="stagger space-y-1">
               {[{ href: "/", label: "خانه" }, ...links].map((link, index) => (
                 <li key={link.href}>

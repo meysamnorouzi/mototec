@@ -1,8 +1,11 @@
 "use client";
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+import { TrackPageState } from "@/components/analytics";
+
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <section className="flex min-h-[80svh] flex-col items-center justify-center px-5 pt-24 text-center">
+      <TrackPageState state="error" description={`page_error: ${error.message || "unknown"}`} />
       <span className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-fire/40 bg-fire/10 font-tech text-2xl text-fire">
         !
       </span>

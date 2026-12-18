@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Vazirmatn } from "next/font/google";
 
+import { AnalyticsRuntime } from "@/components/analytics";
 import { MobileDock } from "@/components/mobile-dock";
 import { MotionRuntime } from "@/components/motion-runtime";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { homeOpenGraph } from "@/lib/seo";
-import { optionalContact, site, verification } from "@/lib/site";
+import { gtmId, optionalContact, site, verification } from "@/lib/site";
 import { apiOrigin } from "@/lib/wp";
 
 import "./globals.css";
@@ -131,6 +132,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
+        {/* Google tag for the Tag Manager container, exactly as Tag Manager's "Install manually" gives it.
+            GA4 and every other tag are configured inside Tag Manager, not here. */}
+        {gtmId && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());",
+              }}
+            />
+          </>
+        )}
         {/* Lets CSS hide scroll-reveal content only when JavaScript will reveal it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         {/* Every product image and API answer comes from WordPress: open that connection early.
@@ -142,6 +155,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="alternate" type="application/rss+xml" title={`بلاگ ${site.nameFa}`} href="/feed.xml" />
       </head>
       <body className="flex min-h-full flex-col font-sans">
+        {/* Google Tag Manager (noscript): right after <body> opens. */}
+        {gtmId && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        )}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a
           href="#content"
@@ -156,6 +180,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <MobileDock />
         <MotionRuntime />
+        <AnalyticsRuntime />
         <div className="grain" aria-hidden />
       </body>
     </html>

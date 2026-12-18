@@ -165,33 +165,40 @@ export function ModelPicker({
   onChange,
   placeholder = "مدل موتور را انتخاب کن",
   exclude = [],
+  align = "start",
 }: {
   value: string | null;
   onChange: (id: string) => void;
   placeholder?: string;
   exclude?: string[];
+  /** Which edge of the trigger the (possibly wider) menu lines up with. */
+  align?: "start" | "end";
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [segment, setSegment] = useState<Segment | null>(null);
+  const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
   const current = models.find((model) => model.id === value) ?? null;
+  const excludeKey = exclude.join(",");
 
   const list = useMemo(() => {
     const needle = normalizeSearch(query);
+    const skip = new Set(excludeKey.split(","));
     return models.filter((model) => {
-      if (exclude.includes(model.id)) return false;
+      if (skip.has(model.id)) return false;
       if (segment && model.segment !== segment) return false;
       if (!needle) return true;
       return normalizeSearch(`${model.nameFa} ${model.nameEn} ${model.brandFa} ${model.brandEn}`).includes(needle);
     });
-  }, [query, segment, exclude]);
+  }, [query, segment, excludeKey]);
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     const onDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -206,80 +213,135 @@ export function ModelPicker({
     };
   }, [open]);
 
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  function toggle() {
+    if (!open) {
+      const selected = list.findIndex((model) => model.id === value);
+      setActive(Math.max(0, selected));
+    }
+    setOpen((state) => !state);
+  }
+
+  function pick(id: string) {
+    onChange(id);
+    setOpen(false);
+    setQuery("");
+  }
+
+  function onInputKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (list.length === 0) return;
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActive((index) => (index + step + list.length) % list.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const model = list[active];
+      if (model) pick(model.id);
+    }
+  }
+
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`relative h-full ${open ? "z-40" : ""}`}>
       <button
         type="button"
-        onClick={() => setOpen((state) => !state)}
+        onClick={toggle}
+        aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listId}
-        className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-start transition hover:border-fire/50"
+        aria-controls={open ? listId : undefined}
+        title={current?.nameFa}
+        className={`flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition duration-300 hover:border-fire/50 hover:bg-white/[0.05] ${
+          open ? "border-fire/60 bg-fire/[0.06] shadow-[0_0_0_4px_rgba(255,107,0,0.08)]" : "border-white/10 bg-white/[0.03]"
+        }`}
       >
         {current ? (
           <>
             <span className="h-3 w-3 shrink-0 rounded-full ring-2 ring-white/10" style={{ background: current.color }} />
-            <span className="flex-1">
-              <span className="block text-sm font-bold">{current.nameFa}</span>
-              <span className="block text-[11px] text-mute">{segmentLabels[current.segment]}</span>
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-sm font-bold leading-5">{current.nameFa}</span>
+              <span className="mt-0.5 block truncate text-[11px] text-mute">{segmentLabels[current.segment]}</span>
             </span>
           </>
         ) : (
-          <span className="flex-1 text-sm text-white/50">{placeholder}</span>
+          <span className="min-w-0 flex-1 truncate text-sm text-white/50">{placeholder}</span>
         )}
-        <ChevronIcon dir="down" size={16} className={`text-white/40 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronIcon dir="down" size={16} className={`shrink-0 transition duration-300 ${open ? "rotate-180 text-fire" : "text-white/40"}`} />
       </button>
 
       {open ? (
-        <div className="menu-in glass absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]">
-          <div className="relative border-b border-white/5 p-2">
+        <div
+          className={`menu-in lab-menu absolute top-full mt-2 w-full min-w-[min(19rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl ${
+            align === "end" ? "end-0" : "start-0"
+          }`}
+        >
+          <div className="relative border-b border-white/[0.06] p-2">
             <SearchIcon size={16} className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-white/40" />
             <input
               ref={inputRef}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActive(0);
+              }}
+              onKeyDown={onInputKey}
+              role="combobox"
+              aria-expanded
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={list[active] ? `${listId}-${list[active].id}` : undefined}
               placeholder="جستجو: هوندا، NMAX، دوک…"
-              className="w-full rounded-xl bg-white/[0.04] py-2.5 pe-3 ps-9 text-sm outline-none placeholder:text-white/35 focus:bg-white/[0.07]"
+              className="w-full rounded-xl border border-white/[0.06] bg-black/30 py-2.5 pe-3 ps-9 text-sm outline-none transition placeholder:text-white/35 focus:border-fire/50 focus:bg-black/40"
             />
           </div>
-          <div className="flex gap-1.5 overflow-x-auto border-b border-white/5 p-2 [scrollbar-width:none]">
-            <button type="button" className="chip shrink-0 px-3 py-1.5 text-xs" aria-current={segment === null} onClick={() => setSegment(null)}>
+          <div className="flex flex-wrap gap-1.5 border-b border-white/[0.06] p-2">
+            <button type="button" className="chip px-3 py-1.5 text-xs" aria-current={segment === null} onClick={() => setSegment(null)}>
               همه
             </button>
             {segments.map((item) => (
               <button
                 key={item}
                 type="button"
-                className="chip shrink-0 px-3 py-1.5 text-xs"
+                className="chip px-3 py-1.5 text-xs"
                 aria-current={segment === item}
-                onClick={() => setSegment(item)}
+                onClick={() => {
+                  setSegment(item);
+                  setActive(0);
+                }}
               >
                 {segmentLabels[item]}
               </button>
             ))}
           </div>
-          <ul id={listId} role="listbox" className="max-h-72 overflow-y-auto p-1.5">
+          <ul ref={listRef} id={listId} role="listbox" className="lab-menu-list max-h-72 overflow-y-auto overscroll-contain p-1.5">
             {list.length === 0 ? <li className="px-3 py-6 text-center text-sm text-mute">موتوری پیدا نشد</li> : null}
-            {list.map((model) => (
-              <li key={model.id} role="option" aria-selected={model.id === value}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange(model.id);
-                    setOpen(false);
-                    setQuery("");
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition hover:bg-white/5 ${
-                    model.id === value ? "bg-fire/10 text-white" : "text-white/80"
+            {list.map((model, index) => {
+              const selected = model.id === value;
+              return (
+                <li
+                  key={model.id}
+                  id={`${listId}-${model.id}`}
+                  data-index={index}
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => pick(model.id)}
+                  onPointerMove={() => setActive(index)}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                    selected ? "bg-fire/[0.12] text-white" : index === active ? "bg-white/[0.06] text-white" : "text-white/80"
                   }`}
                 >
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: model.color }} />
-                  <span className="flex-1">{model.nameFa}</span>
-                  <span className="font-tech text-[10px] text-dim" dir="ltr">
+                  <span className="min-w-0 flex-1 truncate" title={model.nameFa}>
+                    {model.nameFa}
+                  </span>
+                  <span className={`shrink-0 font-tech text-[10px] ${selected ? "text-fire" : "text-dim"}`} dir="ltr">
                     {model.segment === "electric" ? `${model.watts}W` : `${model.cc}cc`}
                   </span>
-                </button>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ) : null}

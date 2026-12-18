@@ -38,3 +38,7 @@ export const verification = {
   bing: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "",
   yandex: process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION || "",
 };
+
+// Google Tag Manager container (GTM-XXXXXXX). GA4 and any other tags are set up inside GTM.
+// Only letters, digits and "-" are kept, since the id is written into an inline script.
+export const gtmId = (process.env.NEXT_PUBLIC_GTM_ID || "").replace(/[^A-Za-z0-9-]/g, "");
